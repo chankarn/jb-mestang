@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "name": "jb-components",
+  "appliesTo": {
+    "framework": "next",
+    "notes": "Next.js 15 App Router + React 19 + Tailwind CSS v4 (CSS-first config in globals.css, no tailwind.config) + TypeScript; browsers: Safari 16.4+, Chrome 111+, Firefox 128+; Thai/English UI, dark mode via data-theme (never Tailwind dark:), brand colors via CSS variables. Source: AGENTS.md, docs/guide/02-setup.md, package.json. Keep this file in sync with the kit: run `npm run kit:check`."
+  },
+  "requires": {
+    "framework": "next@^15.5.28 (App Router)",
+    "react": "^19.3.1",
+    "tailwind": "^4.3.5 (@tailwindcss/postcss; theme lives in src/app/globals.css @theme inline)",
+    "typescript": "^5.9.3"
+  },
+  "target": ".",
+  "scaffoldHints": [
+    "Vite: ดู docs/SA_BLUEPRINT.md หัวข้อ 1 และ docs/pipeline/KIT_NOTES.md ไม่ใช้ create-next-app"
+  ],
+  "copy": [
+    {
+      "from": "src/components",
+      "to": "src/components"
+    },
+    {
+      "from": "src/lib",
+      "to": "src/lib"
+    },
+    {
+      "from": "src/app/globals.css",
+      "to": "src/app/globals.css",
+      "overwrite": true
+    },
+    {
+      "from": "public/fonts",
+      "to": "public/fonts"
+    }
+  ],
+  "dependencies": [
+    "framer-motion@^14.4.0",
+    "lucide-react@^0.474.0",
+    "clsx@^2.1.1",
+    "tailwind-merge@^3.7.3",
+    "recharts@^3.10.1",
+    "react-is@^19.3.1"
+  ],
+  "devDependencies": [
+    "tailwindcss@^4.3.5",
+    "@tailwindcss/vite@^4.3.5"
+  ],
+  "generated": [],
+  "brand": {
+    "file": "src/lib/brand.ts",
+    "template": "import { ciStyleCss } from '@/lib/ci-css';\n\n/** สีแบรนด์ (CI): [สีหลัก, สีรอง, สีตกแต่ง] — import จาก ci-css (ไม่ใช่ ci-store) เพราะ root layout เป็น server component */\nexport const BRAND_CSS = ciStyleCss({ colors: {{COLORS}}, harmonize: false, active: true }) ?? '';\n"
+  },
+  "docs": {
+    "entry": "AGENTS.md",
+    "readme": "README.md",
+    "workflow": "docs/guide/01-workflow.md",
+    "setup": "docs/guide/02-setup.md",
+    "requirementMap": "docs/guide/03-requirement-map.md",
+    "pageRecipes": "docs/guide/04-page-recipes.md",
+    "rules": "docs/guide/05-rules.md",
+    "checklist": "docs/guide/06-checklist.md",
+    "apiIndex": "docs/api/README.md",
+    "componentGuides": "docs/guide/components"
+  },
+  "components": [
+    "Accordion",
+    "AnimatedNumber",
+    "AppShell",
+    "Avatar",
+    "BlobArt",
+    "BrandMarks",
+    "Breadcrumb",
+    "Carousel",
+    "Choice",
+    "CiThemeApplier",
+    "Combobox",
+    "CommandPalette",
+    "DatePicker",
+    "DateRangePicker",
+    "DropdownMenu",
+    "EmptyState",
+    "ExpandButton",
+    "FieldMessage",
+    "FileDrop",
+    "HelpTip",
+    "Kbd",
+    "Loading",
+    "Marquee",
+    "MediaLightbox",
+    "NumberInput",
+    "OtpInput",
+    "Overlay",
+    "PillSwitch",
+    "Popover",
+    "ProgressRing",
+    "SegmentedControl",
+    "Select",
+    "Scheduler (CalendarWeek, ResourceDay, ResourceTimeline, CalendarHeader, weekTitle, dayTitle)",
+    "ShareButtons",
+    "Slider",
+    "StatusBadge",
+    "Stepper",
+    "Table",
+    "Tabs",
+    "TagInput",
+    "ThemeProvider",
+    "Toaster",
+    "Tooltip",
+    "ui (Card, Button, Chip, Field, Input, Textarea, Progress, Empty, Skeleton, SkeletonText)",
+    "feedback (toast, confirmDialog, FeedbackHost)",
+    "Overlay (useModal, Dialog, Drawer)",
+    "admin/kit (DataTable, Toolbar, FilterSelect, Pagination, SectionCard, StatCard, AdminPageHeader, InfoNote)",
+    "admin/ImagePicker",
+    "admin/PasswordFields",
+    "admin/RowMenu",
+    "charts (ChartCard, TrendChart, BarsChart, DonutChart, Heatmap, CalendarHeatmap, CalendarSkyline, KpiCard, RankList, Sparkline)",
+    "blocks (Reveal, SiteNav, Hero, ScrollVideoHero, LogoCloud, FeatureBento, Steps, StatsBand, Testimonials, FaqSection, CtaBand, SiteFooter)"
+  ],
+  "rules": [
+    "Use the kit component whenever one fits the requirement; do not write your own (AGENTS.md, docs/guide/03-requirement-map.md \"ห้ามทำเอง\").",
+    "No hard-coded colors (bg-white, text-red-500, bg-[#hex]) and no Tailwind dark:; use tokens (bg-paper, bg-surface, text-ink, bg-brand-600, text-brand-link, ok/warn/danger) (docs/guide/05-rules.md \"สี และโหมดมืด\").",
+    "Tailwind opacity steps that do not exist (/12, /7, /3, /6) silently produce no class; use /10 or an arbitrary value like /[0.06] (docs/guide/05-rules.md \"Tailwind opacity\").",
+    "Field is a <label> by default: wrap fields with buttons or several elements (Combobox, Select, DatePicker, DateRangePicker, NumberInput, TagInput, RadioGroup, PasswordInput, Slider, FileDrop, ImagePicker) with as=\"div\"; never wrap Checkbox/Switch/Radio in a label Field (docs/guide/05-rules.md \"Field\").",
+    "Files using state/handlers need 'use client'; no function props from a server component; useSearchParams needs <Suspense> in the page; toast/confirmDialog are client-only (docs/guide/05-rules.md \"Server / Client component\").",
+    "No Math.random(), Date.now() or new Date() during render, and localStorage/window only in useEffect; pass an explicit locale (th-TH) or use formatNumber/formatDate (docs/guide/05-rules.md \"Hydration\").",
+    "Never remove i18n keys in src/lib/i18n/dict.th.ts / dict.en.ts; add new keys to both files (docs/guide/05-rules.md \"ข้อความ ภาษา i18n\").",
+    "Stored and API dates are ISO Gregorian (YYYY-MM-DD); DatePicker value is a string, empty = ''; NumberInput empty = null; Combobox empty = null; DataTable rows need a numeric id (docs/guide/05-rules.md \"ฟอร์มและข้อมูล\").",
+    "List filters, search and page live in the URL (useSearchParams + router.replace), reset page on filter change; confirmDialog before delete; keep pure logic in .ts files for vitest (docs/guide/05-rules.md \"ฟอร์มและข้อมูล\").",
+    "Shortcuts are written 'mod+K' (never ctrlKey||metaKey or a hard-coded \"Ctrl+K\"); icon-only buttons need aria-label; no 375px horizontal scroll; min-h-dvh not min-h-screen (docs/guide/05-rules.md).",
+    "Server components (the root layout, brand.ts) import ciStyleCss from @/lib/ci-css, never from @/lib/ci-store (a client module; next build fails) (docs/guide/05-rules.md \"Server / Client component\").",
+    "Calendars, appointment books and room/resource booking grids (day columns per resource, 7-day week, horizontal timeline) use Scheduler (CalendarWeek, ResourceDay, ResourceTimeline, CalendarHeader) with time logic from @/lib/schedule; do not hand-write a time grid (docs/guide/03-requirement-map.md 4.1, docs/guide/components/scheduler.md)."
+  ],
+  "exclude": [
+    "__tests__",
+    ".test.",
+    ".spec.",
+    "server.ts"
+  ],
+  "status": "resolved",
+  "source": {
+    "type": "path",
+    "path": "C:\\Users\\jamesbond\\Documents\\GitHub\\jb-components",
+    "git": "https://github.com/chankarn/jb-components",
+    "ref": "main",
+    "commit": "b386558fb6331bb7871bc264bfb47d5f4cae368b",
+    "dirty": false
+  },
+  "projectOverride": "kit-vite.mjs"
+}

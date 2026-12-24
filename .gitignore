@@ -1,0 +1,12 @@
+node_modules
+dist
+*.log
+*.local
+.env
+.DS_Store
+test-results
+playwright-report
+.vercel
+docs/pipeline/node_modules
+docs/pipeline/CHECK_DEV.md
+docs/pipeline/COVERAGE.md
