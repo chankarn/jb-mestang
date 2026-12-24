@@ -1,3 +1,9 @@
 * text=auto eol=lf
 *.png binary
 *.woff2 binary
+
+# ไฟล์จาก jb-components เก็บตามต้นฉบับทุกไบต์ เพราะ docs/kit.lock เทียบด้วย hash
+src/components/** -text
+src/lib/** -text
+src/app/globals.css -text
+public/fonts/** -text
