@@ -42,4 +42,4 @@ npm run dev
 - `src/features` หน้าจอ
 - `src/components` และไฟล์ใน `docs/kit.lock` มาจาก jb-components ห้ามแก้ที่นี่
 
-เอกสาร: [PRD](docs/PRD.md) · [Blueprint](docs/SA_BLUEPRINT.md) · [Design](docs/UXUI_DESIGN.md) · [การตัดสินใจ](docs/DECISIONS.md)
+เอกสาร: [ทำต่อจากตรงไหน](docs/RESUME.md) · [PRD](docs/PRD.md) · [Blueprint](docs/SA_BLUEPRINT.md) · [Design](docs/UXUI_DESIGN.md) · [การตัดสินใจ](docs/DECISIONS.md)
