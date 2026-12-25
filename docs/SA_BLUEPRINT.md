@@ -10,17 +10,17 @@
 |---|---|
 | 1. Stack | 27–51 |
 | 2. Architecture | 52–78 |
-| 3. Data model | 79–135 |
-| 4. Module contracts | 136–153 |
-| 5. Validation & error strategy | 154–165 |
-| 6. Folder structure | 166–185 |
-| 7. Testing strategy | 186–195 |
-| 8. Security & privacy checklist | 196–209 |
-| 9. Capacity & fit | 210–223 |
-| 10. Traceability | 224–249 |
-| 11. Acceptance verification | 250–263 |
-| 12. Key decisions | 264–273 |
-| 13. Operations | 274–280 |
+| 3. Data model | 79–136 |
+| 4. Module contracts | 137–155 |
+| 5. Validation & error strategy | 156–167 |
+| 6. Folder structure | 168–187 |
+| 7. Testing strategy | 188–197 |
+| 8. Security & privacy checklist | 198–211 |
+| 9. Capacity & fit | 212–225 |
+| 10. Traceability | 226–252 |
+| 11. Acceptance verification | 253–266 |
+| 12. Key decisions | 267–276 |
+| 13. Operations | 277–283 |
 
 <!-- /TOC -->
 
@@ -78,7 +78,7 @@ flowchart TB
 
 ## 3. Data model
 
-ชนิดข้อมูลทั้งหมดอยู่ใน `docs/contracts/modules.d.ts` ฐานข้อมูลชื่อ `jb-mestang`, `schemaVersion = 1`
+ชนิดข้อมูลทั้งหมดอยู่ใน `docs/contracts/modules.d.ts` ฐานข้อมูลชื่อ `jb-mestang`, `schemaVersion = 2` (2 เพิ่มตาราง `taxProfiles` ไฟล์เวอร์ชัน 1 ยังอ่านได้ โดยถือว่าไม่ได้ปรับตัวเลขภาษี)
 
 ```mermaid
 erDiagram
@@ -99,6 +99,7 @@ erDiagram
 | goals | `id` | UUID |
 | goalMoves | `id, goalId` | UUID |
 | settings | `id` | `settings` |
+| taxProfiles | `id` | `tax:<ปี ค.ศ.>` สองเครื่องปรับปีเดียวกันได้ระเบียนเดียว null = ใช้ค่าที่แอปคิด |
 | local | `key` | ค่าเฉพาะเครื่อง: deviceId, lastExportAt, reminderHiddenUntil ไม่ถูกส่งออก |
 
 **ฟิลด์สำหรับรวมข้อมูล:** ทุกระเบียนมี `updatedAt`, `touched`, `deletedAt`
@@ -142,7 +143,8 @@ id ที่คำนวณได้จากกฎและเดือนท�
 | `lib/money` | แปลงและแสดงบาท/สตางค์, คำนวณยอดหัก |
 | `domain/recurring` | วันครบกำหนด, รอบที่ต้องลง, รอบที่จะถึง |
 | `domain/ledger` | รวมรายการ, ยอดคงเหลือ, สรุปเดือน, งบ |
-| `domain/jobs` | ยอดสุทธิ, เงินค้างรับ, เลยกำหนด, สรุปภาษี |
+| `domain/jobs` | ยอดสุทธิ, เงินค้างรับ, เลยกำหนด, สรุปภาษีที่ถูกหัก |
+| `domain/tax` | กฎภาษีรายปี, ค่าเริ่มต้นจากเงินเดือนและงาน, คำนวณภาษีทั้งปี, หน้าที่ยื่นแบบ |
 | `domain/goals` | ความคืบหน้าและยอดต่อเดือน |
 | `domain/merge` | เลือกผู้ชนะ, แผนการนำเข้า |
 | `data/repo` | เขียนข้อมูลทุกชนิด |
@@ -244,6 +246,7 @@ Verdict: TIGHT (ขนาด JS) · ส่วนอื่น FITS
 | US-17 | ทั้งหมด | merge, backup | backup | unit, สุ่ม, E2E |
 | US-18 | — | platform | ทุกหน้า | E2E, มือ |
 | US-19 | settings, local | repo, platform | settings | E2E |
+| US-20 | taxProfiles, transactions, recurring, jobs | tax, repo, backup | tax | unit, db, E2E |
 
 Uncovered stories: ไม่มี
 

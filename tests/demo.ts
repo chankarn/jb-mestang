@@ -1,9 +1,11 @@
 import { DEFAULT_CATEGORIES } from '../src/data/seed';
 import type { Dataset, Job, Transaction } from '../src/domain/types';
-import { SHEET, data, goal, job, move, rule, settings, tx } from './factory';
+import { SHEET, data, goal, job, move, rule, settings, taxProfile, tx } from './factory';
 
 export const TODAY = '2026-12-24';
 const LONG = 'แคมเปญรีวิวสกินแคร์ชุดใหญ่ส่งท้ายปีพร้อมวิดีโอสั้นสามคลิปและภาพนิ่งสิบภาพสำหรับทุกช่องทางของแบรนด์ที่ไทย'.slice(0, 100);
+
+const COUNTS = ['deletedAt', 'updatedAt', 'children', 'laterChildren', 'parents', 'disabledDependants'];
 
 /** ชุดตัวอย่างตาม docs/UXUI_DESIGN.md หัวข้อ 9 (วันนี้ = 24 ธ.ค. 2569) */
 export function demo({ long = false } = {}): Dataset {
@@ -37,5 +39,8 @@ export function demo({ long = false } = {}): Dataset {
     goals: [goal({ targetDate: '2027-06-24', name: long ? LONG : 'ไปญี่ปุ่น', target: long ? 9999999999 : 5000000 }), goal({ id: 'g2', name: 'iPad', target: 1500000 }), goal({ id: 'g3', name: 'เงินฉุกเฉิน', target: 9000000, targetDate: '2026-11-30' })],
     goalMoves: [move({ id: 'm1', amount: 2000000 }), move({ id: 'm2', goalId: 'g2', amount: 1500000, date: '2026-10-01' }), move({ id: 'm3', goalId: 'g3', amount: 2500000, date: '2026-09-01' })],
     settings: [settings({ openingBalance: long ? 9999999999 : 4000000, displayName: 'มุก' })],
+    taxProfiles: long
+      ? [taxProfile({ ...Object.fromEntries(Object.entries(taxProfile()).filter(([k, v]) => v === 0 && !COUNTS.includes(k)).map(([k]) => [k, 9999999999])), salary: 9999999999, salaryWithheld: 3333333333, socialSecurity: 3333333333, providentFund: 3333333333, freelanceType: 'business', spouse: 'no_income', children: 20, laterChildren: 20, parents: 4, disabledDependants: 4 })]
+      : [],
   });
 }

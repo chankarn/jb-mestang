@@ -14,7 +14,7 @@ test('US-01 AC1, US-01 AC2, US-01 AC5: เริ่มใหม่พร้อ�
   await expect(page.getByText('นำข้อมูลมาจากอีกเครื่อง')).toBeVisible();
   await page.getByRole('button', { name: 'ต่อไป' }).click();
   await page.getByRole('spinbutton', { name: 'ตอนนี้มีเงินอยู่เท่าไร' }).fill('5000');
-  await page.getByRole('spinbutton', { name: 'เงินเดือนที่ได้รับจริง' }).fill('30000');
+  await page.getByRole('spinbutton', { name: 'เงินเดือนก่อนหักประกันสังคม' }).fill('30000');
   await page.getByRole('button', { name: 'เริ่มใช้งาน' }).dblclick();
   await expect(page.getByTestId('balance')).toHaveText('฿35,000');
   await page.goto('/recurring');

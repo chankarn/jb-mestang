@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { applyImport, exportBackup, readBackup } from '@/data/backup';
 import { db, readAll } from '@/data/db';
@@ -5,6 +6,7 @@ import { postDueRecurring } from '@/data/post-due';
 import * as repo from '@/data/repo';
 import { availableBalance, buildLedger } from '@/domain/ledger';
 import type { Job, Recurring, Transaction } from '@/domain/types';
+import { settings, taxProfile } from '../factory';
 
 const TODAY = '2026-12-26';
 beforeEach(async () => {
@@ -165,10 +167,39 @@ describe('backup', () => {
     expect(await readBackup(f('ไม่ใช่ json'))).toEqual({ ok: false, error: 'not_json' });
     expect(await readBackup(f('null'))).toEqual({ ok: false, error: 'not_ours' });
     expect(await readBackup(f({ hello: 1 }))).toEqual({ ok: false, error: 'not_ours' });
-    expect(await readBackup(f({ ...good, schemaVersion: 2 }))).toEqual({ ok: false, error: 'newer_version' });
+    expect(await readBackup(f({ ...good, schemaVersion: 3 }))).toEqual({ ok: false, error: 'newer_version' });
     const bad = structuredClone(good);
     bad.data.transactions = [{ ...expense({ date: '2026-02-30' }), id: 'a', updatedAt: 1, touched: true, deletedAt: null }];
     expect(await readBackup(f(bad))).toEqual({ ok: false, error: 'corrupt' });
+  });
+  test('US-20 AC12: ข้อมูลภาษีไปกับไฟล์สำรอง และบันทึกซ้ำปีเดิมได้ระเบียนเดียว', async () => {
+    const { id: _i, updatedAt: _u, touched: _t, deletedAt: _d, ...input } = taxProfile({ salary: 60000000, socialSecurity: 1050000 });
+    await repo.saveTaxProfile(input);
+    await repo.saveTaxProfile({ ...input, rmf: 500 });
+    const file = await exportBackup();
+    await repo.wipeAll();
+    expect((await readAll()).taxProfiles).toEqual([]);
+    await applyImport(await parsed(file));
+    expect((await readAll()).taxProfiles).toMatchObject([{ id: 'tax:2026', salary: 60000000, rmf: 500, touched: true }]);
+    await expect(repo.saveTaxProfile({ ...input, salary: 100 })).rejects.toThrow();
+  });
+  test('US-20 AC12: ไฟล์เวอร์ชัน 1 ที่ไม่มีข้อมูลภาษียังนำเข้าได้ และไม่ลบข้อมูลภาษีในเครื่อง', async () => {
+    const old = JSON.parse(await (await exportBackup()).text());
+    old.schemaVersion = 1;
+    delete old.data.taxProfiles;
+    const { id: _i, updatedAt: _u, touched: _t, deletedAt: _d, ...input } = taxProfile({ salary: 100 });
+    await repo.saveTaxProfile(input);
+    await applyImport(await parsed(new File([JSON.stringify(old)], 'old.json')));
+    expect((await readAll()).taxProfiles).toHaveLength(1);
+  });
+  test('US-20 AC12: ฐานข้อมูลเวอร์ชัน 1 ในเครื่องอัปเกรดแล้วข้อมูลเดิมอยู่ครบ', async () => {
+    await db.delete();
+    const v1 = new Dexie('jb-mestang');
+    v1.version(1).stores({ transactions: 'id, date, categoryId, recurringId', recurring: 'id', jobs: 'id, receivedDate', categories: 'id', goals: 'id', goalMoves: 'id, goalId', settings: 'id', local: 'key' });
+    await v1.table('settings').add(settings({ openingBalance: 777 }));
+    v1.close();
+    await db.open();
+    expect(await readAll()).toMatchObject({ settings: [{ openingBalance: 777 }], taxProfiles: [], categories: [] });
   });
   test('US-17 AC10: ล้มเหลวกลางทาง ข้อมูลเดิมอยู่ครบ', async () => {
     await repo.saveTransaction(expense());

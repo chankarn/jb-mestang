@@ -86,6 +86,40 @@ export interface Settings extends Synced {
   displayName: string;
 }
 
+/** ข้อมูลภาษีปีละ 1 ระเบียน id = `tax:<ปี ค.ศ.>` ทุกยอดคือยอดที่จ่ายจริงทั้งปี ก่อนตัดเพดาน */
+export interface TaxProfile extends Synced {
+  year: number;
+  /** null = ใช้ค่าที่แอปคิดให้ */
+  salary: Satang | null;
+  salaryWithheld: Satang | null;
+  socialSecurity: Satang | null;
+  providentFund: Satang;
+  /** service = 40(2) หักเหมารวมกับเงินเดือน · business = 40(8) หักตามจริง */
+  freelanceType: 'service' | 'business';
+  freelanceCost: Satang;
+  spouse: 'none' | 'no_income' | 'has_income';
+  /** บุตรที่ลดหย่อนได้คนละ 30,000 */
+  children: number;
+  /** บุตรคนที่ 2 ขึ้นไปที่เกิดตั้งแต่ปี 2561 คนละ 60,000 ไม่นับซ้ำใน children */
+  laterChildren: number;
+  parents: number;
+  disabledDependants: number;
+  lifeInsurance: Satang;
+  healthInsurance: Satang;
+  parentHealthInsurance: Satang;
+  pensionInsurance: Satang;
+  nsf: Satang;
+  rmf: Satang;
+  thaiEsg: Satang;
+  homeLoanInterest: Satang;
+  otherAllowance: Satang;
+  /** ยอดที่บริจาคจริง ก่อนคูณ 2 */
+  donationDouble: Satang;
+  donation: Satang;
+  /** ภาษีที่จ่ายตาม ภ.ง.ด.94 */
+  halfYearPaid: Satang;
+}
+
 export interface Dataset {
   transactions: Transaction[];
   recurring: Recurring[];
@@ -94,6 +128,7 @@ export interface Dataset {
   goals: Goal[];
   goalMoves: GoalMove[];
   settings: Settings[];
+  taxProfiles: TaxProfile[];
 }
 
 export interface BackupFile {

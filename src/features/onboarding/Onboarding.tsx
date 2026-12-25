@@ -52,7 +52,7 @@ function StartForm({ onBack }: { onBack: () => void }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <BahtField control={form.control} name="openingBalance" label="ตอนนี้มีเงินอยู่เท่าไร" hint="เว้นว่างได้ แก้ทีหลังในหน้าตั้งค่า" />
-      <BahtField control={form.control} name="salary" label="เงินเดือนที่ได้รับจริง" />
+      <BahtField control={form.control} name="salary" label="เงินเดือนก่อนหักประกันสังคม" />
       <Field label="เงินเดือนออกทุกวันที่" as="div" error={dayError} hint="ถึงวันแล้วแอปลงรายรับให้เอง">
         <NumberInput aria-label="เงินเดือนออกทุกวันที่" value={day ?? null} min={1} max={31} suffix="ของเดือน" hideButtons onChange={(v) => form.setValue('day', v as number, { shouldValidate: form.formState.isSubmitted })} />
       </Field>

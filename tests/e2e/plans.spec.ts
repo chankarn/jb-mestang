@@ -70,7 +70,8 @@ test('US-09 AC2, US-09 AC4, US-07 AC4, US-07 AC6: จาก dashboard ไปง�
 test('US-10 AC4, US-10 AC5, US-10 AC6: สรุปภาษีและทำเครื่องหมายได้ใบทวิ 50', async ({ page }) => {
   await seed(page, demo());
   await page.goto('/tax');
-  await expect(page.getByText('ไม่ใช่การคำนวณภาษีที่ต้องชำระ')).toBeVisible();
+  await expect(page.getByText('ตัวเลขคร่าวๆ จากที่จดไว้')).toBeVisible();
+  await expect(page.locator('.stat-card', { hasText: 'รายได้เสริมก่อนหัก' })).toBeVisible();
   await expect(page.getByText('ยังขาด 1 ใบ')).toBeVisible();
   await page.getByRole('button', { name: 'ได้ใบแล้ว' }).click();
   await expect(page.getByText('ยังขาด 1 ใบ')).toBeHidden();

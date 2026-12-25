@@ -48,15 +48,17 @@ type Base<V extends FieldValues> = {
   name: FieldPath<V>;
   label: string;
   hint?: string;
+  /** คำอธิบายยาว เปิดด้วยไอคอน ? */
+  help?: string;
 };
 
-export function BahtField<V extends FieldValues>({ control, name, label, hint, big, placeholder = '0', onEdit }: Base<V> & { big?: boolean; placeholder?: string; onEdit?: (v: number | null) => void }) {
+export function BahtField<V extends FieldValues>({ control, name, label, hint, help, big, placeholder = '0', onEdit }: Base<V> & { big?: boolean; placeholder?: string; onEdit?: (v: number | null) => void }) {
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <Field label={label} as="div" hint={hint} error={fieldState.error?.message}>
+        <Field label={label} as="div" hint={hint} help={help} error={fieldState.error?.message}>
           <NumberInput
             aria-label={label}
             value={field.value}

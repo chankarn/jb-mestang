@@ -18,7 +18,7 @@ test('US-15 AC5, US-15 AC6: เห็นส่วนสำคัญของ das
   }
 });
 
-for (const width of [360, 390, 1440]) {
+for (const width of [360, 390, 1024, 1280, 1440]) {
   test(`ค่ายาวสุดไม่ล้นที่ ${width}px (US-07, US-13, US-15 AC6)`, async ({ page, isMobile }) => {
     test.skip(isMobile !== width < 1000);
     await page.setViewportSize({ width, height: 844 });
@@ -101,5 +101,16 @@ test('US-18 AC2: มีข้อมูลครบสำหรับติดต
   for (const src of [...manifest.icons.map((i: { src: string }) => i.src), await page.locator('link[rel=apple-touch-icon]').getAttribute('href')]) {
     const r = await request.get(new URL(src, page.url()).href);
     expect(r.headers()['content-type'], src).toContain('image/png');
+  }
+});
+
+test('US-15 AC1: ยอดเดือนนี้แสดงครบทุกหลักในหน้าต่าง Mac ที่แคบลง', async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await seed(page, demo());
+  for (const width of [1024, 1100, 1280, 1399, 1400]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cards = page.locator('.stat-card > p');
+    await expect(cards.filter({ hasText: '฿17,385.50' })).toBeVisible();
+    expect(await cards.evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), `${width}px`).toEqual([]);
   }
 });

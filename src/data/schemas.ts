@@ -50,6 +50,20 @@ export const settingsSchema = z.object({
   ...synced, id: z.literal('settings'), openingBalance: z.number().int().min(-MAX_SATANG).max(MAX_SATANG), displayName: z.string().max(40),
 });
 
+const optionalMoney = z.number().int().min(0).max(MAX_SATANG);
+const count = (max: number) => z.number().int().min(0).max(max);
+export const taxProfileSchema = z
+  .object({
+    ...synced, year: z.number().int().min(2000).max(2200), salary: optionalMoney.nullable(), salaryWithheld: optionalMoney.nullable(), socialSecurity: optionalMoney.nullable(), providentFund: optionalMoney,
+    freelanceType: z.enum(['service', 'business']), freelanceCost: optionalMoney, spouse: z.enum(['none', 'no_income', 'has_income']),
+    children: count(20), laterChildren: count(20), parents: count(4), disabledDependants: count(4),
+    lifeInsurance: optionalMoney, healthInsurance: optionalMoney, parentHealthInsurance: optionalMoney, pensionInsurance: optionalMoney, nsf: optionalMoney,
+    rmf: optionalMoney, thaiEsg: optionalMoney, homeLoanInterest: optionalMoney, otherAllowance: optionalMoney, donationDouble: optionalMoney, donation: optionalMoney,
+    halfYearPaid: optionalMoney,
+  })
+  .refine((t) => t.id === `tax:${t.year}`, { path: ['id'] })
+  .refine((t) => t.salary === null || (t.salaryWithheld ?? 0) + (t.socialSecurity ?? 0) + t.providentFund <= t.salary, { path: ['salary'] });
+
 export const backupSchema = z.object({
   app: z.literal('jb-mestang'),
   schemaVersion: z.number().int().min(1),
@@ -58,5 +72,7 @@ export const backupSchema = z.object({
   data: z.object({
     transactions: z.array(transactionSchema), recurring: z.array(recurringSchema), jobs: z.array(jobSchema), categories: z.array(categorySchema),
     goals: z.array(goalSchema), goalMoves: z.array(goalMoveSchema), settings: z.array(settingsSchema),
+    // ไฟล์เวอร์ชัน 1 ไม่มีตารางนี้
+    taxProfiles: z.array(taxProfileSchema).default([]),
   }),
 });

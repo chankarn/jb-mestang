@@ -83,6 +83,40 @@ export interface GoalMove extends Synced {
   date: ISODate;
 }
 
+/** ข้อมูลภาษีปีละ 1 ระเบียน id = `tax:<ปี ค.ศ.>` ทุกยอดคือยอดที่จ่ายจริงทั้งปี ก่อนตัดเพดาน */
+export interface TaxProfile extends Synced {
+  year: number;
+  /** null = ใช้ค่าที่แอปคิดให้ */
+  salary: Satang | null;
+  salaryWithheld: Satang | null;
+  socialSecurity: Satang | null;
+  providentFund: Satang;
+  /** service = 40(2) หักเหมารวมกับเงินเดือน · business = 40(8) หักตามจริง */
+  freelanceType: 'service' | 'business';
+  freelanceCost: Satang;
+  spouse: 'none' | 'no_income' | 'has_income';
+  /** บุตรที่ลดหย่อนได้คนละ 30,000 */
+  children: number;
+  /** บุตรคนที่ 2 ขึ้นไปที่เกิดตั้งแต่ปี 2561 คนละ 60,000 ไม่นับซ้ำใน children */
+  laterChildren: number;
+  parents: number;
+  disabledDependants: number;
+  lifeInsurance: Satang;
+  healthInsurance: Satang;
+  parentHealthInsurance: Satang;
+  pensionInsurance: Satang;
+  nsf: Satang;
+  rmf: Satang;
+  thaiEsg: Satang;
+  homeLoanInterest: Satang;
+  otherAllowance: Satang;
+  /** ยอดที่บริจาคจริง ก่อนคูณ 2 */
+  donationDouble: Satang;
+  donation: Satang;
+  /** ภาษีที่จ่ายตาม ภ.ง.ด.94 */
+  halfYearPaid: Satang;
+}
+
 /** id คงที่ 'settings' */
 export interface Settings extends Synced {
   openingBalance: Satang;
@@ -97,6 +131,7 @@ export interface Dataset {
   goals: Goal[];
   goalMoves: GoalMove[];
   settings: Settings[];
+  taxProfiles: TaxProfile[];
 }
 
 export interface BackupFile {
@@ -180,6 +215,56 @@ export function overdueDays(job: Job, today: ISODate): number;
 /** นับปีจาก receivedDate @stories US-10 */
 export function taxYearSummary(jobs: Job[], year: number): { gross: Satang; withheld: Satang; net: Satang; missingCertificates: Job[] };
 
+// ---------- domain/tax (pure) ----------
+
+export interface TaxRules {
+  year: number;
+  /** เงินสมทบประกันสังคมสูงสุดต่อเดือน */
+  socialSecurityCap: Satang;
+}
+
+export type AllowanceKey =
+  | 'personal' | 'spouse' | 'children' | 'laterChildren' | 'parents' | 'disabledDependants' | 'socialSecurity' | 'lifeInsurance' | 'healthInsurance'
+  | 'parentHealthInsurance' | 'pensionInsurance' | 'providentFund' | 'nsf' | 'rmf' | 'thaiEsg' | 'homeLoanInterest' | 'otherAllowance';
+
+export interface TaxResult {
+  income: Satang;
+  expenses: Satang;
+  /** claimed > allowed = ถูกตัดตามเพดาน · มีเฉพาะตัวที่ claimed > 0 */
+  allowances: { key: AllowanceKey; claimed: Satang; allowed: Satang }[];
+  allowanceTotal: Satang;
+  donationDouble: Satang;
+  donation: Satang;
+  netIncome: Satang;
+  progressive: Satang;
+  minimum: Satang;
+  tax: Satang;
+  topRate: number;
+  paid: Satang;
+  balance: Satang;
+}
+
+/** ข้อมูลภาษีที่เติมค่าที่แอปคิดให้ครบแล้ว */
+export type TaxInput = { [K in keyof Omit<TaxProfile, keyof Synced>]: NonNullable<TaxProfile[K]> };
+
+/** ปีที่ใหม่กว่ากฎล่าสุดได้กฎล่าสุด · ปีที่เก่ากว่าได้ null @stories US-20 */
+export function rulesFor(year: number): TaxRules | null;
+
+/** เดือนที่ไม่ได้ลงไว้เติมด้วยเงินเดือนที่ตั้งเป็นรายการประจำ @stories US-20 */
+export function yearSalary(ledger: LedgerEntry[], recurring: Recurring[], year: number): { monthly: Satang[]; guessed: number };
+
+/** เติมค่าที่ผู้ใช้ไม่ได้ปรับ @stories US-20 */
+export function fillProfile(profile: TaxProfile | undefined, monthly: Satang[], rules: TaxRules, year: number): TaxInput;
+
+/** ที่มาของภาษีที่นายจ้างน่าจะหัก @stories US-20 */
+export function salaryOnlyTax(p: TaxInput, rules: TaxRules): TaxResult;
+
+/** @stories US-20 */
+export function computeTax(p: TaxInput, freelance: { gross: Satang; withheld: Satang }, rules: TaxRules): TaxResult;
+
+/** @stories US-20 */
+export function filingDuty(p: TaxInput, freelance: { gross: Satang; firstHalf: Satang }): { required: boolean; form: '90' | '91'; halfYear: boolean };
+
 // ---------- domain/goals (pure) ----------
 
 /** @stories US-13 */
@@ -223,6 +308,9 @@ export function readBackup(file: File): Promise<Result<BackupFile, 'not_json' | 
 export function applyImport(backup: BackupFile): Promise<void>;
 
 // ---------- data/repo (เขียนฐานข้อมูล ทุกตัวประทับ updatedAt และ touched) ----------
+
+/** @stories US-20 */
+export function saveTaxProfile(input: Omit<TaxProfile, keyof Synced>): Promise<void>;
 
 /** @stories US-01, US-19 */
 export function saveSettings(input: Pick<Settings, 'openingBalance' | 'displayName'>): Promise<void>;

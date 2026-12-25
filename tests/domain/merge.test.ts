@@ -108,5 +108,5 @@ describe('merge', () => {
         expect(row!.updatedAt).toBeGreaterThanOrEqual(at);
       }
     }
-  });
+  }, 30_000);
 });

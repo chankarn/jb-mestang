@@ -13,6 +13,8 @@ export default defineConfig({
   outputDir: 'test-results',
   use: { baseURL: `http://localhost:${PORT}`, locale: 'th-TH', timezoneId: 'Asia/Bangkok', trace: 'retain-on-failure', actionTimeout: 10_000 },
   webServer: { command: `npm run preview -- --port ${PORT} --strictPort`, url: `http://localhost:${PORT}`, reuseExistingServer: !process.env.CI },
+  // นาฬิกาจำลองทำให้อนิเมชันปิดหน้าต่างบน WebKit ใช้ราว 5 วินาที (นาฬิกาจริง 0.5 วินาที)
+  expect: { timeout: 10_000 },
   projects: [
     { name: 'mac', use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1440, height: 900 } } },
     { name: 'iphone', use: { ...devices['iPhone 14'], viewport: phone } },

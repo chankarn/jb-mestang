@@ -1,9 +1,9 @@
 import { toISODate } from '@/domain/dates';
 import { availableBalance } from '@/domain/ledger';
-import type { Category, Goal, GoalMove, ISODate, Job, Recurring, Result, Satang, Settings, Synced, Transaction } from '@/domain/types';
+import type { Category, Goal, GoalMove, ISODate, Job, Recurring, Result, Satang, Settings, Synced, TaxProfile, Transaction } from '@/domain/types';
 import { db, readAll, seedDefaults, syncedTables } from './db';
 import { postDueRecurring } from './post-due';
-import { categorySchema, goalMoveSchema, goalSchema, jobSchema, recurringSchema, settingsSchema, transactionSchema } from './schemas';
+import { categorySchema, goalMoveSchema, goalSchema, jobSchema, recurringSchema, settingsSchema, taxProfileSchema, transactionSchema } from './schemas';
 import { PROTECTED_CATEGORIES } from './seed';
 
 type Input<T extends Synced> = Omit<T, keyof Synced> & { id?: string };
@@ -134,6 +134,14 @@ export async function moveGoalMoney(goalId: string, amount: Satang, date: ISODat
     const row: GoalMove = goalMoveSchema.parse({ goalId, amount, date, ...stamp(crypto.randomUUID(), undefined) });
     await db.goalMoves.add(row);
     return { ok: true as const, value: row.id };
+  });
+}
+
+export async function saveTaxProfile(input: Omit<TaxProfile, keyof Synced>): Promise<void> {
+  const id = `tax:${input.year}`;
+  await db.transaction('rw', db.taxProfiles, async () => {
+    const prev = await db.taxProfiles.get(id);
+    await db.taxProfiles.put(taxProfileSchema.parse({ ...input, ...stamp(id, prev) }));
   });
 }
 

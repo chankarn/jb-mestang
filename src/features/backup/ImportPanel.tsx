@@ -13,8 +13,9 @@ import { planImport, type ImportPlan } from '@/domain/merge';
 import type { BackupFile, Dataset, Synced } from '@/domain/types';
 import { useSave } from '@/features/shared/hooks';
 import { workStatusOf } from '@/features/jobs/status';
+import { AUTO_KEYS, MONEY_KEYS, PROFILE_FIELD, PROFILE_WORD } from '@/features/tax/fields';
 import { formatBaht } from '@/lib/money';
-import { thaiDate } from '@/lib/thai-date';
+import { thaiDate, thaiYear } from '@/lib/thai-date';
 
 const READ_ERROR = {
   not_json: 'ไฟล์นี้อ่านไม่ได้ เลือกไฟล์ .json ที่ส่งออกจากแอปนี้',
@@ -23,16 +24,16 @@ const READ_ERROR = {
   corrupt: 'ข้อมูลในไฟล์ไม่ครบหรือเสียหาย ลองส่งออกจากอีกเครื่องใหม่',
 };
 const TABLE: Record<keyof Dataset, string> = {
-  transactions: 'รายการ', recurring: 'รายการประจำ', jobs: 'งาน', categories: 'หมวด', goals: 'เป้าออม', goalMoves: 'การเติม/ถอนเป้า', settings: 'ตั้งค่า',
+  transactions: 'รายการ', recurring: 'รายการประจำ', jobs: 'งาน', categories: 'หมวด', goals: 'เป้าออม', goalMoves: 'การเติม/ถอนเป้า', settings: 'ตั้งค่า', taxProfiles: 'ข้อมูลภาษี',
 };
 const FIELD: Record<string, string> = {
   name: 'ชื่อ', amount: 'จำนวนเงิน', gross: 'ค่าจ้าง', withheld: 'ยอดที่ถูกหัก', target: 'ยอดเป้าหมาย', monthlyBudget: 'งบต่อเดือน', openingBalance: 'เงินตั้งต้น',
   date: 'วันที่', receivedDate: 'วันที่ได้รับเงิน', expectedDate: 'วันที่คาดว่าจะได้เงิน', targetDate: 'วันที่อยากได้', note: 'หมายเหตุ', categoryId: 'หมวด',
   workStatus: 'สถานะงาน', displayName: 'ชื่อที่แสดง', day: 'ทุกวันที่', kind: 'ประเภท', hidden: 'ซ่อน', certificateReceived: 'ใบทวิ 50', status: 'สถานะ',
-  startMonth: 'เริ่มเดือน', endMonth: 'ถึงเดือน', amountMode: 'แบบยอด', withholdingRateBp: 'อัตราหัก', pauses: 'ช่วงที่ปิดใช้งาน',
+  startMonth: 'เริ่มเดือน', endMonth: 'ถึงเดือน', amountMode: 'แบบยอด', withholdingRateBp: 'อัตราหัก', pauses: 'ช่วงที่ปิดใช้งาน', ...PROFILE_FIELD,
 };
-const MONEY = new Set(['amount', 'gross', 'withheld', 'target', 'monthlyBudget', 'openingBalance']);
-const WORD: Record<string, string> = { income: 'รายรับ', expense: 'รายจ่าย', posted: 'ลงแล้ว', pending: 'รอยืนยันยอด', fixed: 'ยอดเท่ากันทุกเดือน', variable: 'ยอดไม่แน่นอน' };
+const MONEY = new Set(['amount', 'gross', 'withheld', 'target', 'monthlyBudget', 'openingBalance', ...MONEY_KEYS, ...AUTO_KEYS]);
+const WORD: Record<string, string> = { income: 'รายรับ', expense: 'รายจ่าย', posted: 'ลงแล้ว', pending: 'รอยืนยันยอด', fixed: 'ยอดเท่ากันทุกเดือน', variable: 'ยอดไม่แน่นอน', ...PROFILE_WORD };
 
 type Review = { backup: BackupFile; plan: ImportPlan };
 
@@ -86,8 +87,8 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
   const nothing = plan.added === 0 && plan.changed.length === 0 && plan.removed === 0;
   const counts = [['เพิ่ม', plan.added], ['เปลี่ยน', plan.changed.length], ['ลบ', plan.removed], ['เหมือนเดิม', plan.unchanged]] as const;
   const titleOf = (row: Synced) => {
-    const r = row as unknown as { name?: string; categoryId?: string };
-    return r.name || (r.categoryId && names.get(r.categoryId)) || 'ไม่มีชื่อ';
+    const r = row as unknown as { name?: string; categoryId?: string; year?: number };
+    return r.name || (r.year && `ภาษีปี ${thaiYear(r.year)}`) || (r.categoryId && names.get(r.categoryId)) || 'ไม่มีชื่อ';
   };
 
   const confirm = () => run(async () => {

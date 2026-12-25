@@ -45,10 +45,11 @@ export function DataProvider({ fallback, children }: { fallback: ReactNode; chil
   const goals = useLiveQuery(() => db.goals.toArray());
   const goalMoves = useLiveQuery(() => db.goalMoves.toArray());
   const settings = useLiveQuery(() => db.settings.toArray());
+  const taxProfiles = useLiveQuery(() => db.taxProfiles.toArray());
 
   const value = useMemo<AppData | null>(() => {
-    if (!transactions || !recurring || !jobs || !categories || !goals || !goalMoves || !settings) return null;
-    const data: Dataset = { transactions, recurring, jobs, categories, goals, goalMoves, settings };
+    if (!transactions || !recurring || !jobs || !categories || !goals || !goalMoves || !settings || !taxProfiles) return null;
+    const data: Dataset = { transactions, recurring, jobs, categories, goals, goalMoves, settings, taxProfiles };
     const names = new Map(categories.map((c) => [c.id, c.name]));
     return {
       ...data,
@@ -59,7 +60,7 @@ export function DataProvider({ fallback, children }: { fallback: ReactNode; chil
       sortedCategories: sortCategories(categories),
       categoryName: (id) => names.get(id) ?? 'อื่นๆ',
     };
-  }, [transactions, recurring, jobs, categories, goals, goalMoves, settings, today]);
+  }, [transactions, recurring, jobs, categories, goals, goalMoves, settings, taxProfiles, today]);
 
   return value ? <Ctx.Provider value={value}>{children}</Ctx.Provider> : fallback;
 }

@@ -1,7 +1,7 @@
 import { isPaused } from './recurring';
 import type { Category, Dataset, Kind, Recurring, Synced } from './types';
 
-export const TABLES = ['transactions', 'recurring', 'jobs', 'categories', 'goals', 'goalMoves', 'settings'] as const satisfies (keyof Dataset)[];
+export const TABLES = ['transactions', 'recurring', 'jobs', 'categories', 'goals', 'goalMoves', 'settings', 'taxProfiles'] as const satisfies (keyof Dataset)[];
 
 export const otherCategory = (kind: Kind) => `cat:other-${kind}`;
 
@@ -80,6 +80,7 @@ export function planImport(local: Dataset, incoming: Dataset): ImportPlan {
       goals: mergeRows(local.goals, incoming.goals),
       goalMoves: mergeRows(local.goalMoves, incoming.goalMoves),
       settings: mergeRows(local.settings, incoming.settings),
+      taxProfiles: mergeRows(local.taxProfiles, incoming.taxProfiles),
     }),
   );
 

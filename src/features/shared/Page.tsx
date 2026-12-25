@@ -61,14 +61,14 @@ export function Amount({ kind, value, className }: { kind: Kind; value: Satang; 
 }
 
 /** แถวการ์ดตัวเลข: ถ้ามียอดยาวเกินครึ่งจอจะเรียงลงแทนการล้นการ์ด */
-export function StatGrid({ values, lead, children, ...rest }: { values: Satang[]; lead?: ReactNode; children: ReactNode; 'aria-label': string }) {
+export function StatGrid({ values, lead, four, children, ...rest }: { values: Satang[]; lead?: ReactNode; four?: boolean; children: ReactNode; 'aria-label': string }) {
   const long = values.some((v) => formatBaht(v).length > 11);
   return (
     <section
       {...rest}
-      className={cn('grid gap-4 max-lg:[&_.stat-card>p]:text-[1.35rem]', long ? 'grid-cols-1' : 'grid-cols-2', lead && !long ? 'lg:grid-cols-5' : 'lg:grid-cols-3')}
+      className={cn('grid gap-4 max-[87.5rem]:[&_.stat-card>p]:text-[1.35rem]', long ? 'grid-cols-1' : 'grid-cols-2', four ? 'lg:grid-cols-2 xl:grid-cols-4' : 'lg:grid-cols-3', lead && !long && 'min-[87.5rem]:grid-cols-5')}
     >
-      {lead && <div className={cn('col-span-full', !long && 'lg:col-span-2')}>{lead}</div>}
+      {lead && <div className={cn('col-span-full', !long && 'min-[87.5rem]:col-span-2')}>{lead}</div>}
       {children}
     </section>
   );

@@ -142,7 +142,7 @@ Direction: ครามม่วง สงบแต่มีจุดเด่�
 | `recurring` | รายการประจำ | US-04, US-06 | 2 |
 | `goals` | เป้าออม | US-13, US-14 | 2 |
 | `categories` | หมวดและงบ | US-11, US-12 | 3 |
-| `tax` | สรุปภาษี | US-10 | 3 |
+| `tax` | สรุปภาษี | US-10, US-20 | 3 |
 | `backup` | สำรองและรวมข้อมูล | US-16, US-17 | 2 |
 | `settings` | ตั้งค่า | US-19, US-18 | 3 |
 
@@ -211,7 +211,7 @@ Mac 1440                                        iPhone 390
 
 ### 5.9 tax
 
-เลือกปี (พ.ศ.), 3 ยอด, รายชื่องานที่ยังไม่ได้ใบทวิ 50 พร้อมปุ่มทำเครื่องหมายว่าได้แล้ว และหมายเหตุว่าไม่ใช่การคำนวณภาษีที่ต้องชำระ
+เลือกปี (พ.ศ.) → ภาษีโดยประมาณ 4 ยอด (รายได้ทั้งปี, ภาษีทั้งปี, ที่นายจ้างน่าจะหักแล้ว, ส่วนต่างตอนยื่น) → หมายเหตุว่าเป็นตัวเลขคร่าวๆ → วิธีคิดแบบพับเก็บ → รายได้เสริม 3 ยอดและใบทวิ 50 ตัวเลขที่แอปคิดเองมี HelpTip (?) · ปุ่ม "ปรับตัวเลข" เปิด Drawer: 3 ช่องหลักเติมค่าให้แล้ว ที่เหลือพับไว้ใน Accordion
 
 ### 5.10 backup
 
@@ -238,7 +238,7 @@ Mac 1440                                        iPhone 390
 | `recurring` | AdminPageHeader, SectionCard, Switch, RowMenu, Drawer, Field, NumberInput, Select, RadioGroup, InfoNote, EmptyState | 3. หน้ารายการ + 8. รายละเอียดใน Drawer | |
 | `goals` | AdminPageHeader, Card, ProgressRing, Button, Dialog, NumberInput, DatePicker, Drawer, EmptyState | 8. รายละเอียดใน Drawer | |
 | `categories` | AdminPageHeader, Tabs, SectionCard, Progress, NumberInput, Input, RowMenu, Dialog | 7. หน้าตั้งค่า | |
-| `tax` | AdminPageHeader, Select, StatCard, Table, StatusBadge, InfoNote, EmptyState | 5. แดชบอร์ด | มือถือใช้การ์ดแทนตาราง |
+| `tax` | AdminPageHeader, Select, StatCard, SectionCard, Table, StatusBadge, InfoNote, EmptyState, HelpTip, Drawer, Accordion, Field, NumberInput, RadioGroup | 5. แดชบอร์ด | มือถือใช้การ์ดแทนตาราง |
 | `backup` | AdminPageHeader, SectionCard, Button, FileDrop, InfoNote, Accordion, LoadingButton | 7. หน้าตั้งค่า | ไฟล์อ่านในเครื่อง ไม่มีการอัปโหลด |
 | `settings` | AdminPageHeader, SectionCard, Field, Input, NumberInput, ThemeToggle, InfoNote, Dialog | 7. หน้าตั้งค่า | ล้างข้อมูลใช้หน้าต่างแบบ alert |
 
